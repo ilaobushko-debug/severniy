@@ -1,0 +1,333 @@
+[09.06.2026 12:07] ilya: `html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Наш Поселок</title>
+    <!-- Подключаем стили Tailwind для красивого дизайна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем иконки -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hidden-view { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans flex flex-col">
+
+    <!-- Верхняя панель -->
+    <nav class="bg-emerald-700 text-white shadow-md p-4 flex justify-between items-center sticky top-0 z-10">
+        <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-house"></i>
+            <span class="font-bold text-lg">Наш Поселок</span>
+        </div>
+        
+        <!-- Кнопки переключения -->
+        <button id="nav-to-admin" class="text-emerald-100 hover:text-white flex items-center text-sm">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Вход для УК
+        </button>
+        <button id="nav-to-form" class="text-emerald-100 hover:text-white flex items-center text-sm hidden-view">
+            <i class="fa-solid fa-user-plus mr-1"></i> К форме
+        </button>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="flex-1 w-full max-w-md mx-auto p-4 flex flex-col relative">
+
+        <!-- ИНДИКАТОР ЗАГРУЗКИ -->
+        <div id="loading-spinner" class="absolute inset-0 bg-gray-100 z-50 flex items-center justify-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+        </div>
+
+        <!-- 1. ФОРМА ДЛЯ ЖИЛЬЦОВ -->
+        <div id="view-form" class="bg-white rounded-xl shadow-sm overflow-hidden hidden-view">
+            <div class="bg-emerald-50 p-6 border-b border-emerald-100">
+                <h2 class="text-xl font-bold text-emerald-800 text-center">Анкета жильца</h2>
+                <p class="text-sm text-emerald-600 text-center mt-1">Пожалуйста, укажите ваши актуальные контакты</p>
+            </div>
+
+            <!-- Сообщение об успехе -->
+            <div id="success-message" class="hidden-view p-8 flex-col items-center justify-center text-center">
+                <i class="fa-solid fa-circle-check text-5xl text-emerald-500 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Данные отправлены!</h2>
+                <p class="text-gray-600 mb-6">Спасибо. Ваша информация добавлена в базу данных поселка.</p>
+                <button id="btn-fill-again" class="bg-emerald-600 text-white py-2 px-6 rounded-lg font-medium">Заполнить еще раз</button>
+            </div>
+
+            <!-- Сама форма -->
+            <form id="resident-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">ФИО полностью *</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="input-fio" required class="pl-10 w-full rounded-lg border border-gray-300 p-2.5 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="Иванов Иван Иванович">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Адрес (номер участка) *</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+[09.06.2026 12:07] ilya: <i class="fa-solid fa-location-dot text-gray-400"></i>
+                        </div>
+                        <input type="text" id="input-address" required class="pl-10 w-full rounded-lg border border-gray-300 p-2.5 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="Участок № 42">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Основной телефон *</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-phone text-gray-400"></i>
+                        </div>
+                        <input type="tel" id="input-phone" required class="pl-10 w-full rounded-lg border border-gray-300 p-2.5 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="+7 (999) 000-00-00">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Доп. телефон</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-phone text-gray-300"></i>
+                        </div>
+                        <input type="tel" id="input-altPhone" class="pl-10 w-full rounded-lg border border-gray-300 p-2.5 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="Телефон супруги(а) / охраны">
+                    </div>
+                </div>
+
+                <div class="flex items-start pt-2">
+                    <div class="flex items-center h-5">
+                        <input id="input-consent" type="checkbox" required class="w-4 h-4 text-emerald-600 border-gray-300 rounded">
+                    </div>
+                    <label for="input-consent" class="ml-2 text-sm text-gray-600">
+                        Я даю согласие на обработку и хранение моих персональных данных. *
+                    </label>
+                </div>
+
+                <button type="submit" id="btn-submit" class="w-full bg-emerald-600 text-white rounded-lg p-3 font-semibold mt-4 hover:bg-emerald-700 transition-colors">
+                    Отправить данные
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. ВХОД ДЛЯ АДМИНА -->
+        <div id="view-admin-login" class="bg-white rounded-xl shadow-sm p-8 mt-10 w-full hidden-view">
+            <div class="flex justify-center mb-4">
+                <div class="bg-emerald-100 p-4 rounded-full">
+                    <i class="fa-solid fa-lock text-2xl text-emerald-700"></i>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold text-center text-gray-800 mb-6">Панель Управляющего</h2>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-center text-gray-600 mb-2">Введите PIN-код (564980Ww)</label>
+                    <input type="password" id="input-pin" class="w-full text-center text-2xl tracking-widest rounded-lg border border-gray-300 p-3 outline-none" placeholder="****" maxlength="4">
+                    <p id="login-error" class="text-red-500 text-xs text-center mt-2 hidden-view">Неверный PIN-код</p>
+                </div>
+                <button type="submit" class="w-full bg-gray-800 text-white rounded-lg p-3 font-semibold hover:bg-gray-900">
+                    Войти
+                </button>
+            </form>
+        </div>
+
+        <!-- 3. ПАНЕЛЬ АДМИНА (БАЗА) -->
+        <div id="view-dashboard" class="flex flex-col h-full hidden-view">
+[09.06.2026 12:07] ilya: <div class="flex justify-between items-center mb-4 bg-white p-3 rounded-lg shadow-sm">
+                <h2 class="text-lg font-bold text-gray-800">База жильцов</h2>
+                <div class="flex items-center">
+                    <span id="total-count" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded-full mr-3">Всего: 0</span>
+                    <button id="btn-logout" class="text-gray-500 hover:text-red-600 p-1" title="Выйти">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="residents-list" class="space-y-3 pb-6">
+                <!-- Сюда будут загружаться данные -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // НАСТРОЙКИ БАЗЫ ДАННЫХ FIREBASE
+        // ==========================================
+        const myFirebaseConfig = {
+            apiKey: "", 
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        const config = typeof firebase_config !== 'undefined' ? JSON.parse(firebase_config) : myFirebaseConfig;
+        const app_id = typeof app_id !== 'undefined' ? app_id : 'my-village-app';
+        
+        const app = initializeApp(config);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+
+        const views = {
+            form: document.getElementById('view-form'),
+            login: document.getElementById('view-admin-login'),
+            dashboard: document.getElementById('view-dashboard')
+        };
+        const navBtns = {
+            toAdmin: document.getElementById('nav-to-admin'),
+            toForm: document.getElementById('nav-to-form')
+        };
+        const loadingSpinner = document.getElementById('loading-spinner');
+
+        function showView(viewName) {
+            Object.values(views).forEach(v => v.classList.add('hidden-view'));
+            views[viewName].classList.remove('hidden-view');
+            
+            if (viewName === 'form') {
+                navBtns.toAdmin.classList.remove('hidden-view');
+                navBtns.toForm.classList.add('hidden-view');
+            } else {
+                navBtns.toAdmin.classList.add('hidden-view');
+                navBtns.toForm.classList.remove('hidden-view');
+            }
+        }
+
+        navBtns.toAdmin.addEventListener('click', () => showView('login'));
+        navBtns.toForm.addEventListener('click', () => showView('form'));
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            document.getElementById('input-pin').value = '';
+            showView('form');
+        });
+
+        async function initAuth() {
+            try {
+                if (typeof initial_auth_token !== 'undefined' && initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                loadingSpinner.classList.add('hidden-view');
+                showView('form');
+                loadResidents(); 
+            } catch (e) {
+                console.error("Ошибка БД", e);
+                loadingSpinner.classList.add('hidden-view');
+            }
+        }
+        initAuth();
+[09.06.2026 12:07] ilya: const form = document.getElementById('resident-form');
+        const successMsg = document.getElementById('success-message');
+        const btnSubmit = document.getElementById('btn-submit');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if(!currentUser) return;
+            
+            btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Отправка...';
+            btnSubmit.disabled = true;
+
+            const data = {
+                fio: document.getElementById('input-fio').value,
+                address: document.getElementById('input-address').value,
+                phone: document.getElementById('input-phone').value,
+                altPhone: document.getElementById('input-altPhone').value,
+                timestamp: serverTimestamp(),
+                userId: currentUser.uid
+            };
+
+            try {
+                const collRef = collection(db, 'artifacts', app_id, 'public', 'data', 'residents');
+                await addDoc(collRef, data);
+                form.classList.add('hidden-view');
+                successMsg.classList.remove('hidden-view');
+                form.reset();
+            } catch (err) {
+                console.error(err);
+                alert("Ошибка отправки. Попробуйте снова.");
+            } finally {
+                btnSubmit.innerHTML = 'Отправить данные';
+                btnSubmit.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-fill-again').addEventListener('click', () => {
+            successMsg.classList.add('hidden-view');
+            form.classList.remove('hidden-view');
+        });
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pin = document.getElementById('input-pin').value;
+            if (pin === '1234') {
+                document.getElementById('login-error').classList.add('hidden-view');
+                showView('dashboard');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden-view');
+            }
+        });
+
+        function loadResidents() {
+            if(!currentUser) return;
+            const collRef = collection(db, 'artifacts', app_id, 'public', 'data', 'residents');
+            
+            onSnapshot(collRef, (snapshot) => {
+                const list = document.getElementById('residents-list');
+                const count = document.getElementById('total-count');
+                
+                let dataArray = [];
+                snapshot.forEach(doc => dataArray.push({id: doc.id, ...doc.data()}));
+                
+                dataArray.sort((a, b) => (b.timestamp?.toMillis()  0) - (a.timestamp?.toMillis()  0));
+                
+                count.innerText = Всего: ${dataArray.length};
+                
+                if (dataArray.length === 0) {
+                    list.innerHTML = <div class="text-center p-8 bg-white rounded border-dashed border text-gray-400"><i class="fa-solid fa-users text-4xl mb-2"></i><br>Пока нет заявок</div>;
+                    return;
+                }
+
+                list.innerHTML = dataArray.map(res => `
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-emerald-500">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-gray-900 leading-tight">${res.fio}</h3>
+                            <span class="text-xs text-gray-400 whitespace-nowrap ml-2">
+                                ${res.timestamp ? new Date(res.timestamp.toDate()).toLocaleDateString('ru-RU') : 'Только что'}
+                            </span>
+                        </div>
+                        <div class="space-y-2 mt-3 text-sm">
+[09.06.2026 12:07] ilya: <div class="flex items-start">
+                                <i class="fa-solid fa-location-dot text-gray-400 mr-2 mt-1"></i>
+                                <span class="text-gray-700">${res.address}</span>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-phone text-emerald-500 mr-2 mt-1"></i>
+                                <a href="tel:${res.phone}" class="text-blue-600">${res.phone}</a>
+                            </div>
+                            ${res.altPhone ? 
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-phone text-gray-300 mr-2 mt-1"></i>
+                                <span class="text-gray-600">${res.altPhone} (доп)</span>
+                            </div> : ''}
+                        </div>
+                    </div>
+                ).join('');
+            }, (error) => {
+                console.error("Ошибка чтения", error);
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+``
